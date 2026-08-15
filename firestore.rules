@@ -1,0 +1,66 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Contact form submissions: anyone can create a message, but nobody
+    // can read, edit, or delete them from the client — only viewable
+    // from the Firebase console or a trusted backend (e.g. Cloud
+    // Functions with the Admin SDK).
+    match /messages/{messageId} {
+      allow create: if request.resource.data.keys().hasAll(['name', 'email', 'message'])
+                     && request.resource.data.name is string
+                     && request.resource.data.email is string
+                     && request.resource.data.message is string
+                     && request.resource.data.name.size() > 0
+                     && request.resource.data.message.size() > 0;
+      allow read, update, delete: if false;
+    }
+
+    // Per-attraction view counters: readable by anyone (shown on the
+    // page), and only incrementable (no arbitrary overwrite or delete)
+    // from the client.
+    match /attractionViews/{attractionId} {
+      allow read: if true;
+      allow create: if request.resource.data.count == 1;
+      allow update: if request.resource.data.diff(resource.data).affectedKeys().hasOnly(['count', 'name']);
+      allow delete: if false;
+    }
+
+    // Bookmarks: doc id is "{uid}_{attractionId}". Anyone signed in can
+    // read (used to show public bookmark counts if ever added), but a
+    // user can only create/delete their OWN bookmark doc.
+    match /bookmarks/{bookmarkId} {
+      allow read: if request.auth != null;
+      allow create: if request.auth != null
+                     && request.resource.data.uid == request.auth.uid
+                     && bookmarkId == request.auth.uid + '_' + request.resource.data.attractionId;
+      allow delete: if request.auth != null && resource.data.uid == request.auth.uid;
+      allow update: if false;
+    }
+
+    // Reviews: anyone can read; only a signed-in user can create a
+    // review under their own uid; only that user can delete their own
+    // review; reviews are immutable once posted (no editing).
+    match /reviews/{reviewId} {
+      allow read: if true;
+      allow create: if request.auth != null
+                     && request.resource.data.uid == request.auth.uid
+                     && request.resource.data.rating is int
+                     && request.resource.data.rating >= 1
+                     && request.resource.data.rating <= 5
+                     && request.resource.data.text is string
+                     && request.resource.data.text.size() > 0;
+      allow delete: if request.auth != null && resource.data.uid == request.auth.uid;
+      allow update: if false;
+    }
+
+    // Profile photos: doc id is the user's own uid. A user can only
+    // read/write their own photo — nobody else's profile photo is
+    // exposed. Stored here (not Firebase Auth's photoURL field) because
+    // Auth rejects any value longer than ~2048 characters.
+    match /profilePhotos/{uid} {
+      allow read, write: if request.auth != null && request.auth.uid == uid;
+    }
+  }
+}

@@ -1,0 +1,78 @@
+@import "tailwindcss";
+
+@import url("https://fonts.googleapis.com/css2?family=Battambang:wght@100;300;400;700;900&family=Bayon&family=Freehand&family=Khmer&family=Moul&family=Noto+Sans+Khmer:wght@100..900&display=swap");
+
+html,
+body {
+  margin: 0;
+  font-family: "Noto Sans Khmer", "Battambang", sans-serif;
+}
+
+.freehand-regular {
+  font-family: "Freehand", cursive;
+  font-weight: 400;
+  font-style: normal;
+}
+
+.bayon-regular {
+  font-family: "Bayon", sans-serif;
+  font-weight: 400;
+  font-style: normal;
+}
+
+.noto-sans-khmer {
+  font-family: "Noto Sans Khmer", sans-serif;
+  font-optical-sizing: auto;
+  font-weight: 400;
+  font-style: normal;
+}
+
+.hero-section {
+  width: 100%;
+  overflow: hidden;
+}
+
+.logo {
+  width: 40px;
+  height: 40px;
+  object-fit: cover;
+  display: block;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.logo-lg {
+  width: 200px;
+  height: 200px;
+  object-fit: cover;
+  display: block;
+  border-radius: 50%;
+}
+
+.bg-mobile {
+  background-color: #064a28;
+}
+
+@media (max-width: 767px) {
+  .bg-mobile {
+    background-color: #c3e0d2;
+    box-shadow: none;
+  }
+}
+
+.bg-about {
+  background-color: #093a21;
+}
+
+
+.leaflet-container {
+  position: relative;
+  z-index: 0;
+}
+
+.leaflet-pane,
+.leaflet-top,
+.leaflet-bottom,
+.leaflet-control {
+  z-index: 10 !important;
+}
